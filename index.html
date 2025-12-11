@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohamed Malick Fall | UN Resident Coordinator</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --text-primary: #e0e0e0;
+            --text-secondary: #999;
+            --un-blue: #009EDB;
+            --accent-gold: #C5A059;
+            --padding-x: 6vw;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            /* REMOVED OPACITY: 0 TO FIX VISIBILITY ISSUES */
+        }
+
+        /* --- 3D BACKGROUND --- */
+        #canvas-webgl {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            z-index: -1;
+            opacity: 0.3; /* Subtle background */
+            pointer-events: none;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 { font-family: 'Cinzel', serif; font-weight: 400; }
+        .serif-italic { font-family: 'Playfair Display', serif; font-style: italic; }
+
+        .mega-title {
+            font-size: 9vw;
+            line-height: 0.85;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            margin-bottom: 2rem;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .mega-title span { display: block; }
+        
+        /* Hover Effect for Title */
+        .mega-title span:hover {
+            color: var(--text-primary);
+            -webkit-text-stroke: 0;
+            transition: color 0.3s ease;
+        }
+
+        /* --- LAYOUT UTILS --- */
+        .container { padding: 0 var(--padding-x); }
+        .spacer-10 { height: 10vh; }
+        .spacer-20 { height: 20vh; }
+
+        /* --- HERO --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 100px; /* Space for nav */
+        }
+
+        .role-badge {
+            display: inline-block;
+            border: 1px solid var(--un-blue);
+            color: var(--un-blue);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            width: fit-content;
+        }
+
+        /* --- NEW MARQUEE (SCROLLING TEXT) --- */
+        .marquee-container {
+            width: 100%;
+            background: var(--un-blue);
+            padding: 1rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 5vh 0;
+            transform: rotate(-1deg); /* Slight style tilt */
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: scroll 20s linear infinite;
+        }
+
+        .marquee-item {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #000;
+            margin: 0 2rem;
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- BIOGRAPHY & STATS --- */
+        .bio-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+            padding-top: 10vh;
+        }
+
+        .bio-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        .bio-text strong { color: var(--text-primary); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+            margin-top: 4rem;
+        }
+
+        .stat-item h4 { font-size: 3rem; color: var(--accent-gold); margin-bottom: 0.5rem; line-height: 1; }
+        .stat-item p { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- NEW SECTION: MILESTONES --- */
+        .milestones-section { padding: 10vh var(--padding-x); }
+        .milestones-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .m-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem;
+            transition: transform 0.3s;
+        }
+        .m-card:hover { transform: translateY(-10px); border-color: var(--un-blue); }
+        .m-year { color: var(--accent-gold); font-family: 'Cinzel'; margin-bottom: 1rem; display: block; }
+        .m-title { font-size: 1.5rem; margin-bottom: 1rem; }
+        .m-desc { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; }
+
+        /* --- VISION / QUOTE --- */
+        .vision-section {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .big-quote {
+            font-size: 3.5vw;
+            font-family: 'Playfair Display', serif;
+            line-height: 1.2;
+            max-width: 80%;
+        }
+        .quote-author {
+            margin-top: 2rem;
+            font-size: 1rem;
+            color: var(--un-blue);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        /* --- GALLERY --- */
+        .gallery-section { padding: 10vh 0; }
+        .gallery-header { margin-bottom: 5vh; padding-left: var(--padding-x); }
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 2rem; padding: 0 2vw;
+        }
+        .gallery-item {
+            position: relative; height: 50vh; overflow: hidden; border-radius: 4px;
+            filter: grayscale(100%); transition: filter 0.5s ease;
+        }
+        .gallery-item:hover { filter: grayscale(0%); }
+        
+        .gallery-item img {
+            width: 100%; height: 120%; /* Taller for parallax */
+            object-fit: cover; position: absolute; top: 0;
+        }
+        
+        /* Grid Placement */
+        .g-1 { grid-column: 1 / 8; }
+        .g-2 { grid-column: 9 / 13; margin-top: 10vh; height: 40vh; }
+        .g-3 { grid-column: 2 / 6; margin-top: -5vh; }
+        .g-4 { grid-column: 7 / 13; height: 60vh; }
+
+        .caption {
+            position: absolute; bottom: 0; left: 0; background: rgba(0,0,0,0.8);
+            padding: 0.5rem 1rem; font-size: 0.8rem; color: #fff;
+            width: 100%; opacity: 0; transition: opacity 0.3s;
+        }
+        .gallery-item:hover .caption { opacity: 1; }
+
+        /* --- PRIORITIES LIST --- */
+        .priorities-list { border-top: 1px solid rgba(255,255,255,0.1); }
+        .priority-item {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 3rem var(--padding-x);
+            display: flex; justify-content: space-between; align-items: center;
+            transition: background 0.3s; cursor: pointer;
+        }
+        .priority-item:hover { background: rgba(255,255,255,0.05); }
+        .p-num { font-family: 'Cinzel'; font-size: 1.5rem; color: var(--text-secondary); }
+        .p-title { font-size: 2.5rem; font-family: 'Playfair Display'; margin-left: 2rem; }
+        .p-arrow { font-size: 2rem; transition: transform 0.3s; }
+        .priority-item:hover .p-arrow { transform: translateX(10px); color: var(--un-blue); }
+
+        /* --- FOOTER --- */
+        footer {
+            height: 50vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            background: #000; text-align: center; margin-top: 10vh;
+        }
+        .un-logo-text { font-size: 8vw; font-weight: 900; color: #111; letter-spacing: -5px; margin-bottom: 1rem; }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            .mega-title { font-size: 13vw; }
+            .bio-section, .stats-grid, .milestones-grid, .gallery-grid { grid-template-columns: 1fr; }
+            .g-1, .g-2, .g-3, .g-4 { grid-column: 1 / -1; height: 40vh; margin-top: 1rem; }
+            .p-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-webgl"></canvas>
+
+    <nav style="position:fixed; top:0; width:100%; padding: 2rem; display:flex; justify-content:space-between; z-index:100; mix-blend-mode: difference;">
+        <div style="font-weight:700; letter-spacing:1px; display:flex; align-items:center; gap:10px;">
+            <div style="width:10px; height:10px; background:var(--un-blue); border-radius:50%;"></div>
+            UN NIGERIA
+        </div>
+        <div style="font-family:'Cinzel'">RC / HC</div>
+    </nav>
+
+    <main>
+        <section class="hero container">
+            <div class="role-badge">Office of the Resident Coordinator</div>
+            <h1 class="mega-title">
+                <span>Mohamed</span>
+                <span>Malick</span>
+                <span>Fall</span>
+            </h1>
+            <p style="max-width: 600px; margin-top: 1rem; line-height: 1.6; color: var(--text-secondary); border-left: 2px solid var(--un-blue); padding-left: 1rem;">
+                Leading the UN Country Team in Nigeria. Championing the "Pact for the Future" through sustainable development, humanitarian aid, and peacebuilding in the Sahel.
+            </p>
+        </section>
+
+        <div class="marquee-container">
+            <div class="marquee-content">
+                <span class="marquee-item">BREAKING: $11M MOBILIZED FOR FLOOD RELIEF</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">PACT FOR THE FUTURE AGENDA</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">MAIDUGURI RESPONSE INITIATED</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">CLIMATE JUSTICE IN THE SAHEL</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">BREAKING: $11M MOBILIZED FOR FLOOD RELIEF</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">PACT FOR THE FUTURE AGENDA</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">MAIDUGURI RESPONSE INITIATED</span>
+                <span class="marquee-item">✦</span>
+                <span class="marquee-item">CLIMATE JUSTICE IN THE SAHEL</span>
+                <span class="marquee-item">✦</span>
+            </div>
+        </div>
+
+        <section class="container bio-section" id="bio">
+            <div data-speed="0.9">
+                <h2 style="font-size: 3rem; margin-bottom: 2rem;">The Diplomat's<br><span class="serif-italic" style="color:var(--un-blue)">Mission</span></h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <h4>20+</h4>
+                        <p>Years Experience</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>21</h4>
+                        <p>Countries Oversen</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>$11M</h4>
+                        <p>Recent MOBILIZED/p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>2024</h4>
+                        <p>Appointed RC</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <p class="bio-text">
+                    Appointed by Secretary-General António Guterres, <strong>Mohamed M. Malick Fall</strong> brings a legacy of leadership across the African continent. 
+                    <br><br>
+                    Before taking the helm in Nigeria, he served as the <strong>UNICEF Regional Director for Eastern and Southern Africa</strong>, guiding operations in 20+ nations. His deep history with Nigeria includes a tenure as UNICEF Representative (2016-2019), where he managed complex crises in the North-East.
+                    <br><br>
+                    A Senegalese national with a Master's in Demography from <em>Université de Paris I Panthéon Sorbonne</em>, he combines data-driven strategy with a humanitarian heart.
+                </p>
+            </div>
+        </section>
+
+        <section class="milestones-section">
+            <div class="container"><h2 style="border-bottom: 1px solid #333; padding-bottom: 1rem;">Career Milestones</h2></div>
+            <div class="milestones-grid">
+                <div class="m-card">
+                    <span class="m-year">2016 - 2019</span>
+                    <h3 class="m-title">Nigeria Crisis Lead</h3>
+                    <p class="m-desc">Led UNICEF's massive scale-up in North-East Nigeria, securing education for displaced children and managing polio eradication efforts.</p>
+                </div>
+                <div class="m-card">
+                    <span class="m-year">2019 - 2024</span>
+                    <h3 class="m-title">Regional Director</h3>
+                    <p class="m-desc">Oversaw UNICEF operations across 21 countries in Eastern and Southern Africa, managing portfolios involving drought and conflict.</p>
+                </div>
+                <div class="m-card">
+                    <span class="m-year">2024 - Present</span>
+                    <h3 class="m-title">Resident Coordinator</h3>
+                    <p class="m-desc">Spearheading the UN's "Pact for the Future" in Nigeria. Coordinated the immediate response to the Alau Dam collapse.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="spacer-10"></div>
+
+        <section class="vision-section container">
+            <div>
+                <blockquote class="big-quote">
+                    "The climate crisis in Africa is more than just an environmental issue—it is a <span style="color:var(--accent-gold)">human rights emergency</span>."
+                </blockquote>
+                <div class="quote-author">&mdash; Mohamed Malick Fall, Abuja 2024</div>
+            </div>
+        </section>
+
+        <section class="gallery-section">
+            <div class="gallery-header">
+                <h2 style="font-size: 4rem;">Missions <span class="serif-italic">& Impact</span></h2>
+            </div>
+            
+            <div class="gallery-grid">
+                <div class="gallery-item g-1">
+                    <img src="img/549908296_1223959546430028_8621172123992504148_n.jpg" alt="UN Humanitarian Aid" class="parallax-img">
+                    <div class="caption">IDP Support & Reintegration</div>
+                </div>
+                
+                <div class="gallery-item g-2">
+                    <img src="img/571349523_1257131689779480_2925358749998241037_n.jpg" alt="Diplomatic Meeting" class="parallax-img">
+                    <div class="caption">Abuja: Strategic Dialogue</div>
+                </div>
+
+                <div class="gallery-item g-3">
+                    <img src="img/4444.jpg" alt="Climate Action" class="parallax-img">
+                    <div class="caption">Climate Resilience Initiatives</div>
+                </div>
+
+                <div class="gallery-item g-4">
+                    <img src="img/UNITED-NATIONS-NIGERIA-PARTNERS.jpeg" alt="Education" class="parallax-img">
+                    <div class="caption">Youth & Education Empowerment</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="priorities-section">
+            <div class="container" style="margin-bottom: 2rem;">
+                <h2 style="font-size: 2rem; color: var(--text-secondary);">Strategic Pillars</h2>
+            </div>
+            <div class="priorities-list">
+                <div class="priority-item">
+                    <span class="p-num">01</span>
+                    <span class="p-title">The Pact for the Future</span>
+                    <span class="p-arrow">&rarr;</span>
+                </div>
+                <div class="priority-item">
+                    <span class="p-num">02</span>
+                    <span class="p-title">Sustainable Development (SDGs)</span>
+                    <span class="p-arrow">&rarr;</span>
+                </div>
+                <div class="priority-item">
+                    <span class="p-num">03</span>
+                    <span class="p-title">Peace & Security in the Sahel</span>
+                    <span class="p-arrow">&rarr;</span>
+                </div>
+                <div class="priority-item">
+                    <span class="p-num">04</span>
+                    <span class="p-title">Climate Justice</span>
+                    <span class="p-arrow">&rarr;</span>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="un-logo-text">UN / NG</div>
+            <p style="color: var(--text-secondary); margin-top: 2rem;">Office of the Resident Coordinator</p>
+            <a href="#" style="color: var(--text-primary); text-decoration: none; border-bottom: 1px solid var(--un-blue); margin-top: 1rem;">Contact Press Office</a>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- 1. LENIS SMOOTH SCROLL ---
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            smooth: true,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // --- 2. THREE.JS BACKGROUND ---
+        // (A wireframe sphere representing Global Mandate)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas-webgl'), alpha: true, antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const geometry = new THREE.IcosahedronGeometry(2.5, 2);
+        const material = new THREE.MeshBasicMaterial({ 
+            color: 0x333333, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.3
+        });
+        const sphere = new THREE.Mesh(geometry, material);
+        scene.add(sphere);
+
+        // Particles
+        const pGeo = new THREE.BufferGeometry();
+        const pCount = 300;
+        const pPos = new Float32Array(pCount * 3);
+        for(let i=0; i<pCount*3; i++) {
+            pPos[i] = (Math.random() - 0.5) * 10;
+        }
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ size: 0.03, color: 0x009EDB });
+        const particles = new THREE.Points(pGeo, pMat);
+        scene.add(particles);
+
+        camera.position.z = 5;
+
+        const animate = () => {
+            sphere.rotation.y += 0.002;
+            sphere.rotation.x += 0.001;
+            particles.rotation.y -= 0.001;
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        };
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 3. ANIMATIONS (GSAP) ---
+        
+        // Hero Reveal
+        gsap.from(".mega-title span", {
+            y: 100,
+            opacity: 0,
+            duration: 1.5,
+            stagger: 0.2,
+            ease: "power4.out",
+            delay: 0.2
+        });
+
+        // Marquee Entrance
+        gsap.from(".marquee-container", {
+            scaleX: 0,
+            opacity: 0,
+            duration: 1,
+            delay: 1,
+            ease: "power2.out"
+        });
+
+        // Bio Stats
+        gsap.from(".stat-item", {
+            scrollTrigger: {
+                trigger: ".bio-section",
+                start: "top 70%"
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2
+        });
+
+        // Milestone Cards (New Animation)
+        gsap.from(".m-card", {
+            scrollTrigger: {
+                trigger: ".milestones-section",
+                start: "top 80%"
+            },
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2
+        });
+
+        // Parallax Effect for Gallery Images
+        gsap.utils.toArray(".parallax-img").forEach((img) => {
+            gsap.to(img, {
+                y: "20%",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: img.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+        });
+
+        // Priorities List
+        gsap.from(".priority-item", {
+            scrollTrigger: {
+                trigger: ".priorities-list",
+                start: "top 80%"
+            },
+            x: -50,
+            opacity: 0,
+            stagger: 0.1,
+            duration: 1
+        });
+    </script>
+</body>
+</html>
